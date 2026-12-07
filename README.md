@@ -59,6 +59,8 @@ The stack is React 19, strict TypeScript, Vite 8, BigNumber.js, and native Web A
 
 Build with `npm ci` and `npm run build`, then serve the entire `dist/` directory over HTTPS. Relative asset paths support both a domain root and a dedicated subpath such as `/games/emberwhisk/`. For Vercel, use the Vite framework preset, Node.js 24, `npm run build` for the build command, and `dist` for the output directory. The game needs no rewrites or backend credentials.
 
+For Netlify, link the repository’s `main` branch to the site. [The Netlify configuration](netlify.toml) sets Node.js 24, runs `npm run build`, and publishes `dist/`.
+
 Set `VITE_SITE_URL` to the final public game URL at build time to generate absolute Open Graph and social image URLs. This is the only optional build setting. Use the logo and 1200 × 630 social preview from `public/art/` in the AllMighties catalog, and link the catalog entry to the top-level game page. When hosting on the same origin as other apps, the current save keys are namespaced under `emberwhisk:`. Browser storage is origin-specific and cross-origin iframes may have partitioned storage. Link directly to the game for consistent access to browser saves.
 
 ## Limitations
