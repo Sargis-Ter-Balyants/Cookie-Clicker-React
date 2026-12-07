@@ -2,7 +2,10 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
 export default defineConfig(({ mode }) => {
-  const siteUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL
+  const netlifyProductionUrl = process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production'
+    ? process.env.URL
+    : undefined
+  const siteUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL || netlifyProductionUrl
   return {
     base: './',
     plugins: [

@@ -61,7 +61,7 @@ Build with `npm ci` and `npm run build`, then serve the entire `dist/` directory
 
 For Netlify, link the repository’s `main` branch to the site. [The Netlify configuration](netlify.toml) sets Node.js 24, runs `npm run build`, and publishes `dist/`.
 
-Set `VITE_SITE_URL` to the final public game URL at build time to generate absolute Open Graph and social image URLs. This is the only optional build setting. Use the logo and 1200 × 630 social preview from `public/art/` in the AllMighties catalog, and link the catalog entry to the top-level game page. When hosting on the same origin as other apps, the current save keys are namespaced under `emberwhisk:`. Browser storage is origin-specific and cross-origin iframes may have partitioned storage. Link directly to the game for consistent access to browser saves.
+Set `VITE_SITE_URL` to the final public game URL at build time to generate absolute Open Graph and social image URLs. Netlify production builds use the project’s public URL by default. Use the logo and 1200 × 630 social preview from `public/art/` in the AllMighties catalog, and link the catalog entry to the top-level game page. When hosting on the same origin as other apps, the current save keys are namespaced under `emberwhisk:`. Browser storage is origin-specific and cross-origin iframes may have partitioned storage. Link directly to the game for consistent access to browser saves.
 
 ## Limitations
 
