@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Activity, ArrowRight, Cookie, Flame, HardDrive, Medal, Settings2, Store, Volume2, VolumeX, Wheat } from 'lucide-react'
 import { Decimal, formatAmount } from './game/economy'
 import { ownership, production } from './game/engine'
@@ -34,6 +34,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('bake')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [visibleNotice, setVisibleNotice] = useState(0)
+  const leaving = useRef(false)
   const [snapshot, session] = useSession()
   const [audio] = useState(() => new BakeryAudio())
   const { conflict, game, notice, saving } = snapshot
@@ -67,6 +68,22 @@ export default function App() {
     if (game.settings.sound) audio.play(cue, game.settings.volume)
   }
 
+  async function leaveBakery(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (leaving.current) return
+    leaving.current = true
+    const destination = event.currentTarget.href
+    try {
+      const saved = await session.saveBeforeLeaving()
+      if (saved || window.confirm('Your bakery progress could not be saved. Return to AllMighties anyway?')) {
+        window.location.assign(destination)
+      }
+    } finally {
+      leaving.current = false
+    }
+  }
+
   return (
     <div className="app" data-reduced={reduced} data-screen={screen}>
       <a className="skip-link" href="#main">Skip to game</a>
@@ -84,6 +101,13 @@ export default function App() {
             ))}
           </nav>
           <div className="toolbar-actions">
+            <a
+              className="allmighties-back"
+              href="https://www.allmighties.com/"
+              aria-label="Back to AllMighties"
+              title="Back to AllMighties"
+              onClick={leaveBakery}
+            ></a>
             <button type="button" className="icon-button sound-button" aria-label="Sound" aria-pressed={game.settings.sound} disabled={conflict}
               onClick={() => session.settings({ sound: !game.settings.sound })}>
               {game.settings.sound ? <Volume2 size={20} /> : <VolumeX size={20} />}

@@ -42,6 +42,7 @@ class Session {
   private conflict = false
   private saving = false
   private writing = false
+  private pendingWrite?: Promise<boolean>
   private clock = Date.now()
   private hidden = document.hidden
   private notice: Notice | null = null
@@ -236,6 +237,14 @@ class Session {
     await this.write(undefined, false, manual)
   }
 
+  saveBeforeLeaving = async () => {
+    if (!this.hidden) this.tick()
+    if (this.pendingWrite && !(await this.pendingWrite.catch(() => false))) return !this.dirty
+    if (!this.dirty) return true
+    if (this.conflict || this.blocked) return false
+    return this.write(undefined, false, false)
+  }
+
   exportSave = () => {
     if (!this.hidden) this.tick()
     return encodeSave(this.game, this.hidden ? this.clock : Date.now(), revision())
@@ -291,11 +300,15 @@ class Session {
       return true
     }
     try {
-      return navigator.locks ? await navigator.locks.request(SAVE_LOCK, commit) : commit()
+      this.pendingWrite = navigator.locks
+        ? navigator.locks.request(SAVE_LOCK, commit)
+        : Promise.resolve(commit())
+      return await this.pendingWrite
     } catch {
       this.notify('Could not write to browser storage. Export a copy to keep your progress.', 'error')
       return false
     } finally {
+      this.pendingWrite = undefined
       this.writing = false
       if (this.saving) {
         this.saving = false
